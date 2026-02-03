@@ -3,7 +3,7 @@ class TelegramAuth {
   constructor() {
     this.botId = '8391279001:AAG_NB_UUOddLHsqrCinrx6LOMK-xEQuo0k' // Replace with your Telegram Bot ID
     this.userData = null;
-    this.sessionKey = 'telegram_user_session';
+    this.sessionKey = 'Voicenoteapp_bot';
     this.init();
   }
 
