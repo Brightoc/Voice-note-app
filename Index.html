@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="VoiceNotes - A PWA for note-taking with voice input">
+    <meta name="theme-color" content="#007AFF">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="manifest.json">
+    
+    <!-- iOS PWA Support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="VoiceNotes">
+    
+    <title>VoiceNotes - Smart Note Taking</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+    
+    <!-- Telegram Widget Script -->
+    <script async src="https://telegram.org/js/telegram-widget.js?22"></script>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-spinner"></div>
+        <p>Loading VoiceNotes...</p>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="auth-screen" class="auth-screen" style="display: none;">
+        <div class="auth-container">
+            <div class="app-logo">
+                <i class="fas fa-microphone-alt"></i>
+                <h1>VoiceNotes</h1>
+                <p class="tagline">Take notes with your voice</p>
+            </div>
+            
+            <div class="telegram-login">
+                <h2>Sign in with Telegram</h2>
+                <p>Secure, fast, and no password required</p>
+                
+                <div id="telegram-login-container" class="telegram-btn-container">
+                    <!-- Telegram Login Widget will be injected here -->
+                </div>
+                
+                <div class="auth-info">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>Your data stays on your device</span>
+                </div>
+            </div>
+            
+            <div class="offline-notice">
+                <i class="fas fa-wifi-slash"></i>
+                <span>Works completely offline after setup</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container" class="app-container" style="display: none;">
+        <!-- App Header -->
+        <header class="app-header">
+            <div class="header-left">
+                <button class="menu-toggle" id="menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="app-title">
+                    <i class="fas fa-microphone-alt"></i>
+                    <h1>VoiceNotes</h1>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="search-container">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Search notes...">
+                    <button class="voice-search-btn" id="voice-search-btn">
+                        <i class="fas fa-microphone"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="install-btn" id="install-btn" style="display: none;">
+                    <i class="fas fa-download"></i>
+                    <span>Install</span>
+                </button>
+                
+                <div class="user-profile" id="user-profile-dropdown">
+                    <img id="user-avatar" src="" alt="User Avatar" class="user-avatar">
+                    <div class="user-dropdown" id="user-dropdown">
+                        <div class="user-info">
+                            <img id="dropdown-avatar" src="" alt="Avatar">
+                            <div>
+                                <h3 id="dropdown-name">User Name</h3>
+                                <p id="dropdown-username">@username</p>
+                            </div>
+                        </div>
+                        <hr>
+                        <button id="theme-toggle">
+                            <i class="fas fa-moon"></i> Dark Mode
+                        </button>
+                        <button id="lock-app">
+                            <i class="fas fa-lock"></i> Lock App
+                        </button>
+                        <button id="export-data">
+                            <i class="fas fa-file-export"></i> Export Notes
+                        </button>
+                        <hr>
+                        <button id="logout-btn">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main App Content -->
+        <main class="app-main">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2><i class="fas fa-folder"></i> Folders</h2>
+                    <button class="new-folder-btn" id="new-folder-btn">
+                        <i class="fas fa-plus"></i>
+                    </button>
+                </div>
+                
+                <div class="folders-list" id="folders-list">
+                    <!-- Folders will be dynamically populated -->
+                </div>
+                
+                <div class="sidebar-section">
+                    <h2><i class="fas fa-tags"></i> Tags</h2>
+                    <div class="tags-container" id="tags-container">
+                        <!-- Tags will be dynamically populated -->
+                    </div>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h2><i class="fas fa-filter"></i> Filters</h2>
+                    <ul class="filters-list" id="filters-list">
+                        <li data-filter="all" class="active">
+                            <i class="fas fa-sticky-note"></i> All Notes
+                        </li>
+                        <li data-filter="pinned">
+                            <i class="fas fa-thumbtack"></i> Pinned
+                        </li>
+                        <li data-filter="voice">
+                            <i class="fas fa-microphone"></i> Voice Notes
+                        </li>
+                        <li data-filter="recent">
+                            <i class="fas fa-history"></i> Recent
+                        </li>
+                        <li data-filter="archived">
+                            <i class="fas fa-archive"></i> Archived
+                        </li>
+                    </ul>
+                </div>
+                
+                <div class="storage-info">
+                    <div class="storage-bar">
+                        <div class="storage-fill" id="storage-fill"></div>
+                    </div>
+                    <p>Local Storage</p>
+                </div>
+            </aside>
+
+            <!-- Notes List Panel -->
+            <section class="notes-panel">
+                <div class="notes-header">
+                    <h2 id="notes-title">All Notes</h2>
+                    <div class="notes-actions">
+                        <button class="sort-btn" id="sort-btn">
+                            <i class="fas fa-sort-amount-down"></i> Sort
+                        </button>
+                        <button class="new-note-btn" id="new-note-btn">
+                            <i class="fas fa-plus"></i> New Note
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="notes-list" id="notes-list">
+                    <!-- Notes will be dynamically populated -->
+                </div>
+            </section>
+
+            <!-- Editor Panel -->
+            <section class="editor-panel">
+                <div class="editor-header">
+                    <input type="text" id="note-title" placeholder="Note Title" class="note-title-input">
+                    <div class="editor-toolbar">
+                        <button class="toolbar-btn" data-command="bold">
+                            <i class="fas fa-bold"></i>
+                        </button>
+                        <button class="toolbar-btn" data-command="italic">
+                            <i class="fas fa-italic"></i>
+                        </button>
+                        <button class="toolbar-btn" data-command="underline">
+                            <i class="fas fa-underline"></i>
+                        </button>
+                        <select class="heading-select" id="heading-select">
+                            <option value="p">Normal Text</option>
+                            <option value="h1">Heading 1</option>
+                            <option value="h2">Heading 2</option>
+                            <option value="h3">Heading 3</option>
+                            <option value="h4">Heading 4</option>
+                        </select>
+                        <button class="toolbar-btn" data-command="insertUnorderedList">
+                            <i class="fas fa-list-ul"></i>
+                        </button>
+                        <button class="toolbar-btn" data-command="insertOrderedList">
+                            <i class="fas fa-list-ol"></i>
+                        </button>
+                        <button class="toolbar-btn" data-command="insertChecklist">
+                            <i class="fas fa-tasks"></i>
+                        </button>
+                        <button class="toolbar-btn" data-command="code">
+                            <i class="fas fa-code"></i>
+                        </button>
+                        <button class="toolbar-btn" data-command="createLink">
+                            <i class="fas fa-link"></i>
+                        </button>
+                        <div class="editor-actions">
+                            <button class="action-btn pin-btn" id="pin-btn" title="Pin Note">
+                                <i class="far fa-thumbtack"></i>
+                            </button>
+                            <button class="action-btn archive-btn" id="archive-btn" title="Archive">
+                                <i class="far fa-archive"></i>
+                            </button>
+                            <button class="action-btn delete-btn" id="delete-note-btn" title="Delete">
+                                <i class="far fa-trash-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="editor-content">
+                    <div class="editor-tags" id="editor-tags">
+                        <!-- Tags for current note -->
+                    </div>
+                    
+                    <div class="rich-text-editor" id="rich-text-editor" contenteditable="true">
+                        <p>Start typing or click the microphone to dictate...</p>
+                    </div>
+                </div>
+                
+                <div class="editor-footer">
+                    <div class="voice-controls" id="voice-controls">
+                        <button class="voice-btn" id="voice-toggle">
+                            <i class="fas fa-microphone"></i>
+                            <span>Start Dictation</span>
+                        </button>
+                        
+                        <div class="voice-status" id="voice-status" style="display: none;">
+                            <div class="voice-indicator">
+                                <div class="pulse-ring"></div>
+                                <i class="fas fa-microphone"></i>
+                            </div>
+                            <div class="voice-info">
+                                <span id="voice-status-text">Listening...</span>
+                                <div class="voice-language">
+                                    <select id="language-select">
+                                        <option value="en-US">English (US)</option>
+                                        <option value="en-GB">English (UK)</option>
+                                        <option value="fr-FR">French</option>
+                                        <option value="es-ES">Spanish</option>
+                                        <option value="de-DE">German</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="voice-actions">
+                                <button class="voice-action-btn" id="pause-resume-btn">
+                                    <i class="fas fa-pause"></i>
+                                </button>
+                                <button class="voice-action-btn stop-btn" id="stop-btn">
+                                    <i class="fas fa-stop"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="editor-meta">
+                        <span id="created-date">Created: --</span>
+                        <span id="modified-date">Modified: --</span>
+                        <span id="auto-save-status" class="save-status">Saved</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Voice Assistant Panel -->
+        <div class="voice-assistant" id="voice-assistant" style="display: none;">
+            <div class="voice-assistant-content">
+                <div class="voice-command-list">
+                    <h3>Voice Commands</h3>
+                    <ul>
+                        <li><strong>"New note"</strong> - Create a new note</li>
+                        <li><strong>"Save note"</strong> - Save current note</li>
+                        <li><strong>"Delete note"</strong> - Delete current note</li>
+                        <li><strong>"Stop recording"</strong> - Stop dictation</li>
+                        <li><strong>"Search for [text]"</strong> - Search notes</li>
+                        <li><strong>"Pin note"</strong> - Pin current note</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Action Button -->
+        <button class="fab" id="fab">
+            <i class="fas fa-microphone"></i>
+        </button>
+
+        <!-- Install Prompt Modal -->
+        <div class="modal" id="install-modal" style="display: none;">
+            <div class="modal-content">
+                <h2>Install VoiceNotes</h2>
+                <p>Install this app on your device for a better experience and offline access.</p>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="install-later">Later</button>
+                    <button class="btn-primary" id="install-now">Install Now</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="auth.js"></script>
+    <script src="notes.js"></script>
+    <script src="voice.js"></script>
+    <script src="ui.js"></script>
+    <script src="app.js"></script>
+    
+    <script>
+        // Register service worker
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('service-worker.js')
+                    .then(reg => console.log('Service Worker registered:', reg))
+                    .catch(err => console.log('Service Worker registration failed:', err));
+            });
+        }
+    </script>
+</body>
+</html>
